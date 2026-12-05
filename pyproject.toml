@@ -1,0 +1,9 @@
+[project]
+name = "youtube-autonomous-agent"
+version = "0.0.0"
+description = "Scaffold for an autonomous multimodal YouTube workflow"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+# Build backend and runtime dependencies are intentionally deferred.
