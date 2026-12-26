@@ -1,0 +1,27 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "TubeOps | Offline replay",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "tubeops",
+      "args": [
+        "central"
+      ],
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "TubeOps | Dashboard",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": [
+        "tubeops.api:app",
+        "--port",
+        "8000"
+      ],
+      "console": "integratedTerminal"
+    }
+  ]
+}

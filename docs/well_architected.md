@@ -1,12 +1,12 @@
-# Future architecture review
+# AWS Well-Architected Framework · design checklist
 
-The [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html) supplies six review lenses for the prototype as it grows. They are not six application layers or a claim of compliance.
+Design goals for the starter. No AWS deployment or formal review is claimed.
 
-| Pillar | Evidence to collect later |
-|---|---|
-| Operational Excellence | Runnable offline check, trace sample and recovery notes. |
-| Security | Tool allowlist, secret redaction and approval boundary. |
-| Reliability | Bad-input tests, bounded retries and duplicate-run checks. |
-| Performance Efficiency | Measured latency and peak memory on existing hardware. |
-| Cost Optimization | Free allowance checks and paid-service defaults disabled. |
-| Sustainability | Measure resource consumption; reuse work and avoid avoidable retries. |
+| Pillar | Initial implementation | Next acceptance check |
+| --- | --- | --- |
+| Operational excellence | Repeatable CLI and tests | Trace one failed incident through recovery |
+| Security | Read-only simulation, no keys required | Deny writes without version-specific approval |
+| Reliability | Explicit escalation and deterministic replay | Recover after a crash without duplicate updates |
+| Performance efficiency | Small in-memory scenario | Benchmark solver latency at 5, 20 and 50 engineers |
+| Cost optimisation | Offline demo with zero model calls | Enforce inference budgets and disable paid fallback |
+| Sustainability | No continuous polling or background inference | Cache snapshots and measure calls per incident |
