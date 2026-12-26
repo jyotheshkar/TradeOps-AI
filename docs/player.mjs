@@ -1,5 +1,5 @@
 import {chapters, palette} from './flow.mjs';
-import {makeScene} from './scene.mjs';
+import {makeScene} from './scene.mjs?v=0.2.1';
 
 const $=id=>document.getElementById(id);
 const still=matchMedia('(prefers-reduced-motion: reduce)');
