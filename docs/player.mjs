@@ -51,6 +51,7 @@ function draw(){
     $('chapter').textContent=digits(i+1)+' / '+digits(chapters.length);
     $('title').textContent=c.title;$('summary').textContent=c.summary;
     $('status').textContent=status[i];$('note').textContent=c.note;
+    $('stage').dataset.step=String(i+1);
     $('stage').setAttribute('aria-label',c.tab+'. '+c.summary);
     buttons.forEach((b,n)=>n===i?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));
     if(scene)scene.rebuild(i,clock);
@@ -74,6 +75,7 @@ function schedule(){
   if(playing&&!document.hidden&&!$('tour').hidden)frame=requestAnimationFrame(tick);
 }
 function go(i){
+  current=-1;
   clock=((i+chapters.length)%chapters.length)*seconds;
   schedule();
 }

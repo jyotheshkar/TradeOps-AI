@@ -78,7 +78,13 @@ function faceTexture(image,[x,y,w,h]) {
   surface.width=w*2;surface.height=h*2;
   const ctx=surface.getContext('2d');
   ctx.beginPath();ctx.roundRect(0,0,w*2,h*2,32);ctx.clip();
-  ctx.drawImage(image,x*2,y*2,w*2,h*2,0,0,w*2,h*2);
+  // The unboxed metrics and the allocation row need a gutter on a raised face.
+  const gutter=(y>=3050||y===990)?20:0;
+  if(gutter){
+    ctx.fillStyle='#0a101a';ctx.fillRect(0,0,w*2,h*2);
+  }
+  const scale=(w-gutter*2)/w;
+  ctx.drawImage(image,x*2,y*2,w*2,h*2,gutter*2,h*(1-scale),w*scale*2,h*scale*2);
   const map=new T.CanvasTexture(surface);
   map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
   return map;
@@ -155,14 +161,14 @@ export function makeScene(el,image) {
     const w=el.clientWidth, h=el.clientHeight;
     if(!w||!h||!dims)return;
     renderer.setSize(w,h,false);camera.aspect=w/h;
-    const span=Math.max(dims.height+52,(dims.width+52)/camera.aspect);
-    camera.position.z=span/(2*Math.tan(Math.PI/12))+145;
+    const span=Math.max(dims.height+34,(dims.width+44)/camera.aspect);
+    camera.position.z=span/(2*Math.tan(Math.PI/12))+(mobile?84:102);
     camera.updateProjectionMatrix();
   }
   function render(t,tilt,still=false) {
     depth=tilt?1:0;
     const elapsed=t-start;
-    const reach=still?1:Math.min(1,elapsed/.75);
+    const reach=still?1:T.MathUtils.clamp(elapsed/.75,0,1);
     root.rotation.x=depth*(.102+.025*Math.sin(t*.78)+pointer.y*.15);
     root.rotation.y=depth*(.035*Math.sin(t*.56)+pointer.x*.17);
     root.position.y=depth*4;
