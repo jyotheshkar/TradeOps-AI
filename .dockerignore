@@ -1,5 +1,7 @@
 *
-!tubeops/
-!tubeops/**
+!tradeops/
+!tradeops/**
 !requirements.txt
+!docs/
+!docs/**
 **/__pycache__/

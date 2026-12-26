@@ -1,12 +1,12 @@
-# AWS Well-Architected Framework · design checklist
+# Engineering review
 
-Design goals for the starter. No AWS deployment or formal review is claimed.
+This project uses the six AWS Well-Architected pillars as design questions. No cloud deployment is required to run the investigation.
 
-| Pillar | Initial implementation | Next acceptance check |
+| Pillar | Current control | Next test or design task |
 | --- | --- | --- |
-| Operational excellence | Repeatable CLI and tests | Trace one failed incident through recovery |
-| Security | Read-only simulation, no keys required | Deny writes without version-specific approval |
-| Reliability | Explicit escalation and deterministic replay | Recover after a crash without duplicate updates |
-| Performance efficiency | Small in-memory scenario | Benchmark solver latency at 5, 20 and 50 engineers |
-| Cost optimisation | Offline demo with zero model calls | Enforce inference budgets and disable paid fallback |
-| Sustainability | No continuous polling or background inference | Cache snapshots and measure calls per incident |
+| Operational excellence | Named scenarios and repeatable tests | Record source versions, routes and tool failures in a case log. |
+| Security | Synthetic fixtures and read-only replay | Restrict tools by case and role. Test untrusted instructions in documents. |
+| Reliability | Compare graph and baseline outcomes | Interrupt a check, restore its checkpoint and reject stale evidence. |
+| Performance efficiency | Early exits and parallel investigation | Compare median and tail latency against sequential checks. |
+| Cost optimisation | No hosted model calls in the replay | Set and test per-case tool and inference budgets. |
+| Sustainability | Exact matches skip investigation | Track unnecessary retrievals and model calls per resolved case. |

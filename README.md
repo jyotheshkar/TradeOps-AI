@@ -1,50 +1,77 @@
-# TubeOps AI | London Tube Multi-Agent Orchestration
+# TradeOps AI | UK Capital Markets Multi-Agent Orchestration
 
-**Independent AI engineering project · In development · v0.1**
+**Independent AI engineering project · In development · December 2026**
 
-When the Central line stops, which customer appointments are exposed, and who can still reach them on time? TubeOps helps a field service dispatcher review qualified replacements and see the potential cost of leaving the original schedule in place.
+A bank books **£850,000** of shares to Fund A. The broker confirms Fund B. Both records agree on the price and quantity. Can an analyst verify who authorised the change?
 
-**Working today** — Offline incident replay, a deterministic assignment baseline, a FastAPI dashboard and automated tests. All people, penalties, service conditions and travel times are fictional. This is an independent learning project. No live journeys, AI decisions or external ticket changes yet.
+[**Play the 3D walkthrough ↗**](https://jyotheshkar.github.io/TradeOps-AI/) · [Full-resolution diagram](docs/Current_System_Design_Architecture.png) · [Run the case](#run-the-case) · [Engineering guide](docs/development.md)
 
-## Try it in 60 seconds
+<a href="https://jyotheshkar.github.io/TradeOps-AI/">
+  <picture>
+    <source media="(max-width: 767px)" srcset="docs/architecture-mobile.svg">
+    <img src="docs/architecture.svg" width="100%" alt="TradeOps AI. Four sources feed a rules check. A fund mismatch triggers four parallel investigations. The case awaits evidence before an analyst can authorise a correction.">
+  </picture>
+</a>
 
-Open the project root in VS Code Insiders. Use Python 3.11 or 3.12 from the integrated terminal. No dependencies, network or accounts are required for the CLI.
+## Business problem and its technical solution
 
-```powershell
-python -m tubeops
-python -m tubeops normal
-python -m tubeops both
-python -m unittest discover -s tests -v
-```
+The [UK move to T+1 settlement](https://www.fca.org.uk/markets/about-t1-settlement) shortens the time available to resolve differences between trading records. An operations analyst may need to reconstruct a sequence of instructions across a ledger, a confirmation and a client email. A more recent instruction can still lack evidence of authority.
 
-| Scenario | Dispatcher decision | Estimated penalty before → after |
+TradeOps separates the question **“Do these records agree?”** from **“What evidence would justify a change?”** Python compares exact amounts and routes the exception. LangGraph runs independent checks in parallel. A human owns the decision.
+
+### Case BRK-10482
+
+| Time | Source | What the analyst can establish |
 | --- | --- | --- |
-| normal | Keep Asha and Maya | £0 → £0 |
-| central | Send Noah from Bank via Moorgate instead of Asha | £450 → £0 |
-| both | Send Noah and escalate the Canary Wharf ticket | £600 → £150 |
+| 09:15 | Client instruction v1 | The original allocation names Fund B. |
+| 09:42 | Client email v2 | The email requests Fund A. The sender’s authority is unresolved. |
+| 09:45 | Bank booking v2 | The ledger now shows Fund A. |
+| 09:50 | Broker confirmation v1 | The broker still reports Fund B. |
 
-These are simulated amounts for a single 08:30 dispatch round. The dashboard test skips if its optional packages are missing.
+At 100,000 shares, £8.50 and 850 pence give the same **£850,000 trade value**. The discrepancy concerns the allocation. There is no evidence of a monetary loss.
 
-## Open the dashboard
+**Decision — await evidence.** Verify the sender’s authority and obtain the latest broker allocation. Preserve the original records. The replay never applies corrections.
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m uvicorn tubeops.api:app --reload
+### What runs today
+
+| Layer | Implementation |
+| --- | --- |
+| Comparison | [Python baseline](tradeops/core.py) checks identifiers, normalises GBP and GBX with decimal arithmetic and compares trade fields. |
+| Investigation | [LangGraph workflow](tradeops/graph.py) fans out to four deterministic checks and joins the findings at an evidence checkpoint. The checks use synthetic fixtures. |
+| Review | Missing evidence puts the case on hold. The verified scenario stops at analyst review. |
+| Interface | [FastAPI](tradeops/api.py) serves read-only replay endpoints locally. The [Three.js viewer](docs/index.html) illustrates the design with a scripted example, independent of the API. |
+
+The poster includes **planned capabilities**. NVIDIA Nemotron, LangChain model calls, document retrieval with PostgreSQL and pgvector, MCP tools, durable checkpoints, LangSmith tracing and an approval interface remain design work. The demo uses no live financial records or model credentials.
+
+## Run the case
+
+Use Python 3.12. The baseline uses the standard library.
+
+```sh
+python -m tradeops break
 ```
 
-Visit [Morning dispatch](http://127.0.0.1:8000) and switch incidents. Inspect [API docs](http://127.0.0.1:8000/docs). Stop with Ctrl+C. In VS Code select the .venv interpreter to use the dashboard launch configuration.
+| Scenario | What changes | Result |
+| --- | --- | --- |
+| `break` | The instruction is unverified | `awaiting_evidence` |
+| `matched` | Both records name Fund A | `matched` |
+| `invalid` | A trade ID is missing | `data_quality` |
+| `verified` | Synthetic proof records are present | `analyst_review` |
 
-Alternatively run `docker compose up --build` with Docker installed. Stop with `docker compose down`.
+Install the optional stack inside a virtual environment for parallel replay and the API.
 
-## Build the AI layer
+```sh
+python -m pip install -r requirements.txt
+python -m tradeops break --graph
+python -m pytest -q
+python -m uvicorn tradeops.api:app --reload
+```
 
-**Current tech stack** — Python, FastAPI, HTTPX, unittest, Docker Compose configuration and VS Code launch profiles.
+Open [the local walkthrough](http://127.0.0.1:8000/), [case JSON](http://127.0.0.1:8000/replay/break) or [API documentation](http://127.0.0.1:8000/docs). Docker users can run `docker compose up --build`.
 
-**Planned** — TfL Unified API, LangChain, LangGraph, LangSmith, NVIDIA Nemotron LLM, RAG, MCP, PostgreSQL and Google OR-Tools. Development aims to follow the six pillars of the AWS Well-Architected Framework. No AWS account is required.
+## Engineering notes
 
-1. [First push and development guide](docs/development.md)
-2. [Architecture and agent contracts](docs/architecture.md)
-3. [Six-pillar engineering checklist](docs/well_architected.md)
-
-Start by making one change you can explain. Keep the deterministic baseline intact so you can measure what the agents improve.
+- [System boundaries and investigation contracts](docs/architecture.md)
+- [Development and animation build](docs/development.md)
+- [Six AWS Well-Architected pillars](docs/well_architected.md)
+- [Evaluation plan](docs/evaluation.md)

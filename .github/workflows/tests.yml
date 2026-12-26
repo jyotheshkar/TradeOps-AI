@@ -1,4 +1,4 @@
-name: TubeOps tests
+name: TradeOps checks
 on: [push, pull_request]
 permissions:
   contents: read
@@ -11,5 +11,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -r requirements.txt
-      - run: python -m unittest discover -s tests -v
-      - run: python -m tubeops both
+      - run: python -m pytest -q
+      - run: python -m tradeops break --graph
+      - run: node --test tools/scene.test.mjs
+      - run: node tools/export.mjs --check

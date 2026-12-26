@@ -1,37 +1,46 @@
+from dataclasses import replace
+from decimal import Decimal
 import unittest
-from tubeops.core import plan, option, TEAM, JOBS
+
+from tradeops.core import BANK, BROKER, SCENARIOS, checkpoint, compare, replay
 
 
-class ReplayTests(unittest.TestCase):
-    def test_normal_preserves_owners(self):
-        result = plan("normal")
-        self.assertEqual([r["action"] for r in result["jobs"]], ["keep", "keep"])
-        self.assertEqual(result["avoided_gbp"], 0)
+class Checks(unittest.TestCase):
+    def test_example(self):
+        case = replay()
+        self.assertEqual(case["value_gbp"], "850000.00")
+        self.assertEqual(case["differences"], ["fund"])
+        self.assertEqual(len(case["checks"]), 4)
+        self.assertEqual(case["route"], "awaiting_evidence")
+        self.assertFalse(case["correction_applied"])
 
-    def test_closure(self):
-        result = plan("central")
-        self.assertEqual((result["before_gbp"], result["after_gbp"]), (450, 0))
-        self.assertEqual(result["jobs"][0]["trip"]["engineer"], "Noah")
-        self.assertNotIn("Central", result["jobs"][0]["trip"]["route"])
+    def test_pence_are_normalised(self):
+        self.assertEqual(BANK.gbp, BROKER.gbp)
+        self.assertEqual(compare(BANK, replace(BROKER, fund="A")), ("matched", []))
 
-    def test_unreachable(self):
-        result = plan("both")
-        self.assertEqual(result["after_gbp"], 150)
-        self.assertEqual(result["jobs"][1]["action"], "escalate")
-        self.assertIsNone(result["jobs"][1]["trip"])
+    def test_exact_price(self):
+        self.assertIn("price", compare(BANK, replace(BROKER, price=Decimal("850.01")))[1])
 
-    def test_skill_constraint(self):
-        from dataclasses import replace
-        self.assertIsNone(option(replace(TEAM[0], skills=("desktop",)), JOBS[0], set()))
+    def test_stop_on_invalid(self):
+        for bad in (dict(trade_id=""), dict(trade_id="wrong"), dict(shares=0),
+                    dict(currency="USD"), dict(price=Decimal("NaN")), dict(fund=" ")):
+            self.assertEqual(compare(BANK, replace(BROKER, **bad))[0], "data_quality")
 
-    def test_deadline(self):
-        from dataclasses import replace
-        self.assertIsNone(option(TEAM[0], replace(JOBS[0], due=15), set()))
+    def test_exit_before_investigation(self):
+        for scenario, route in [("invalid", "data_quality"), ("matched", "matched")]:
+            case = replay(scenario)
+            self.assertEqual(case["route"], route)
+            self.assertFalse(case["checks"])
 
-    def test_repeatable_review_only(self):
-        for case in ("normal", "central", "both"):
-            result = plan(case)
-            self.assertEqual(result, plan(case))
-            self.assertEqual(result["status"], "review_required")
-            names = [r["trip"]["engineer"] for r in result["jobs"] if r["trip"]]
-            self.assertEqual(len(names), len(set(names)))
+    def test_authority_alone_is_insufficient(self):
+        case = replay("verified")
+        self.assertEqual(case["route"], "analyst_review")
+        case["checks"]["instruction"]["allocation_proof"] = None
+        self.assertEqual(checkpoint(case["checks"])["route"], "awaiting_evidence")
+        self.assertEqual(checkpoint({})["route"], "awaiting_evidence")
+
+    def test_immutable_fixtures(self):
+        for scenario in SCENARIOS:
+            self.assertEqual(replay(scenario), replay(scenario))
+            self.assertFalse(replay(scenario)["correction_applied"])
+        self.assertEqual(BROKER.fund, "B")

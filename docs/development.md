@@ -1,38 +1,36 @@
-# Start in VS Code Insiders
+# Development
 
-## First push
+## Local checks
 
-Use a fresh Git clone from GitHub's Code menu. A downloaded ZIP has no Git history or origin. If you started in a ZIP, clone into a separate folder and copy only your edited source files into the clone. Never copy .git, secrets or a virtual environment. Keep any older local project with uncommitted work separate.
+Python 3.12 and Node 22 or later are sufficient. The viewer vendors [Three.js r184](vendor/THREE-LICENSE.txt) and needs no JavaScript package installation.
 
-Open the clone and run:
-
-```powershell
-git remote -v
-git status
-git switch -c learning/first-replay
-python -m tubeops both
+```sh
+python -m venv .venv
 ```
 
-In docs/learning-log.md replace the prompt with your observation. Save the file. Run:
+Activate with `.venv\\Scripts\\Activate.ps1` in PowerShell or `source .venv/bin/activate` in a POSIX shell. VS Code Insiders launch profiles support the offline case and the API.
 
-```powershell
-python -m unittest discover -s tests -v
-git add docs/learning-log.md
-git diff --cached
-git commit -m "Document my first incident replay"
-git push -u origin learning/first-replay
+```sh
+python -m pip install -r requirements.txt
+python -m pytest -q
+python -m tradeops verified --graph
+python -m uvicorn tradeops.api:app --reload
 ```
 
-Sign in to GitHub if prompted. Verify the branch on GitHub. A push to this branch leaves main unchanged. Open a pull request when ready.
+Compare `/replay/break` with `/replay/break?parallel=false`. The read-only API serves fictional cases. The public site only serves static files.
 
-## Learning milestones
+## Architecture viewer
 
-1. **Python and tests** — Read tubeops/core.py. Add a deadline test for a trip arriving exactly on time. Explain why the current comparison accepts it.
-2. **Observability** — Capture scenario ID, duration, penalties and exception type locally. Add opt-in LangSmith tracing with a strict usage budget. Keep client details out of traces.
-3. **TfL** — Write a read-only line status adapter. Test timeouts, stale data and partial suspensions with fixtures. Never translate an unknown status into normal service. Review [TfL terms](https://tfl.gov.uk/info-for/open-data-users/) before redistributing data.
-4. **LangGraph** — Model incident, impact, options, plan and review as typed state. Use a checkpoint and interrupt before any simulated write. Prove a restart cannot duplicate a ticket.
-5. **LangChain and Nemotron** — Give the model bounded read-only tools. Require structured responses with evidence IDs. Reject unverified routes and costs. Keep a fake model for free tests.
-6. **RAG and policy** — Retrieve mock contracts by customer and revision. Test conflicting documents, missing evidence and embedded instructions. Escalate uncertainty.
-7. **Optimisation** — Replace exhaustive enumeration with OR-Tools for larger datasets. Compare results with the tiny baseline. Add PostgreSQL and MCP only when persistence and tool sharing are needed.
+Run `python -m http.server 8080 --bind 127.0.0.1 --directory docs` and open [the viewer](http://127.0.0.1:8080/). The left and right arrow keys change chapters. Space toggles playback. **Depth** toggles perspective motion. **Inspect** opens the relevant section at reading size. **Full diagram** shows the entire original. Reduced-motion mode starts paused.
 
-For every milestone add a failing test first, implement one feature, run the suite and record what you learned. Keep secrets outside Git. Never paste credentials into issues, traces or commits.
+[flow.mjs](flow.mjs) stores the PNG coordinates at half resolution, timings and Three.js paths. [scene.mjs](scene.mjs) maps the source pixels to independent meshes. The viewer uses a static stage detail if WebGL 2 is unavailable. [player.mjs](player.mjs) controls the six-stage replay. The guided demo illustrates the design and does not call a server.
+
+GitHub embeds a script-free SVG on desktop and a two-column edit on mobile. The export samples Three.js paths, embeds the original PNG and adds animated highlights. The GitHub profile references the same exports. After changing the source or motion, rebuild and check both.
+
+```sh
+node tools/export.mjs
+node tools/export.mjs --check
+node --test tools/scene.test.mjs
+```
+
+The [Three.js MIT notice](vendor/THREE-LICENSE.txt) accompanies the local modules. Keep both modules at the same revision.

@@ -2,7 +2,8 @@ FROM python:3.12-slim
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-COPY tubeops ./tubeops
+COPY tradeops ./tradeops
+COPY docs ./docs
 USER 10001
 EXPOSE 8000
-CMD ["python", "-m", "uvicorn", "tubeops.api:app", "--host", "0.0.0.0"]
+CMD ["python", "-m", "uvicorn", "tradeops.api:app", "--host", "0.0.0.0"]

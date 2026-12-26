@@ -2,22 +2,22 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "TubeOps | Offline replay",
+      "name": "TradeOps | Offline replay",
       "type": "debugpy",
       "request": "launch",
-      "module": "tubeops",
+      "module": "tradeops",
       "args": [
-        "central"
+        "break"
       ],
       "console": "integratedTerminal"
     },
     {
-      "name": "TubeOps | Dashboard",
+      "name": "TradeOps | Architecture and API",
       "type": "debugpy",
       "request": "launch",
       "module": "uvicorn",
       "args": [
-        "tubeops.api:app",
+        "tradeops.api:app",
         "--port",
         "8000"
       ],
